@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Sheets - Conditional Formatting Demo</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navigation / Brand Header -->
+        <header class="app-header">
+            <div class="brand-section">
+                <div class="sheets-icon">
+                    <i class="fa-solid fa-file-spreadsheet"></i>
+                </div>
+                <div class="title-container">
+                    <div class="title-row">
+                        <span id="sheet-title" contenteditable="true" spellcheck="false">Andy Weir Novel Characters - Mission Dashboard</span>
+                        <span class="star-icon"><i class="fa-regular fa-star"></i></span>
+                    </div>
+                    <nav class="menu-bar">
+                        <span class="menu-item">File</span>
+                        <span class="menu-item">Edit</span>
+                        <span class="menu-item">View</span>
+                        <span class="menu-item">Insert</span>
+                        <span class="menu-item">Format</span>
+                        <span class="menu-item">Data</span>
+                        <span class="menu-item">Tools</span>
+                        <span class="menu-item">Extensions</span>
+                        <span class="menu-item">Help</span>
+                    </nav>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn-share" id="btn-share">
+                    <i class="fa-solid fa-user-plus"></i> Share
+                </button>
+                <div class="user-avatar">
+                    <span>AG</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Formatting Toolbar -->
+        <section class="toolbar">
+            <button class="toolbar-btn" title="Undo"><i class="fa-solid fa-rotate-left"></i></button>
+            <button class="toolbar-btn" title="Redo"><i class="fa-solid fa-rotate-right"></i></button>
+            <button class="toolbar-btn" title="Print"><i class="fa-solid fa-print"></i></button>
+            <div class="toolbar-separator"></div>
+            
+            <div class="zoom-dropdown">
+                <span>100%</span>
+                <i class="fa-solid fa-caret-down"></i>
+            </div>
+            <div class="toolbar-separator"></div>
+
+            <!-- Font Styles -->
+            <button class="toolbar-btn" id="btn-bold" title="Bold (Ctrl+B)"><i class="fa-solid fa-bold"></i></button>
+            <button class="toolbar-btn" id="btn-italic" title="Italic (Ctrl+I)"><i class="fa-solid fa-italic"></i></button>
+            <button class="toolbar-btn" id="btn-strikethrough" title="Strikethrough"><i class="fa-solid fa-strikethrough"></i></button>
+            <button class="toolbar-btn" id="btn-underline" title="Underline"><i class="fa-solid fa-underline"></i></button>
+            <div class="toolbar-separator"></div>
+
+            <!-- Color Formatters -->
+            <div class="color-picker-container" title="Text color">
+                <button class="toolbar-btn" id="btn-text-color">
+                    <i class="fa-solid fa-font"></i>
+                    <span class="color-indicator" id="text-color-indicator"></span>
+                </button>
+                <input type="color" id="text-color-picker" class="hidden-picker" value="#000000">
+            </div>
+            <div class="color-picker-container" title="Fill color">
+                <button class="toolbar-btn" id="btn-fill-color">
+                    <i class="fa-solid fa-fill-drip"></i>
+                    <span class="color-indicator" id="fill-color-indicator"></span>
+                </button>
+                <input type="color" id="fill-color-picker" class="hidden-picker" value="#ffffff">
+            </div>
+            <div class="toolbar-separator"></div>
+
+            <!-- Alignment -->
+            <button class="toolbar-btn active-align" id="btn-align-left" title="Horizontal align: Left"><i class="fa-solid fa-align-left"></i></button>
+            <button class="toolbar-btn" id="btn-align-center" title="Horizontal align: Center"><i class="fa-solid fa-align-center"></i></button>
+            <button class="toolbar-btn" id="btn-align-right" title="Horizontal align: Right"><i class="fa-solid fa-align-right"></i></button>
+            <div class="toolbar-separator"></div>
+
+            <!-- Conditional Formatting Hotkey Button -->
+            <button class="toolbar-btn highlight-btn" id="btn-cond-formatting" title="Conditional Formatting Rules">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Conditional Formatting</span>
+            </button>
+            <button class="toolbar-btn highlight-btn" id="btn-toggle-chart" title="Toggle Chart Display" style="background-color: hsl(210, 100%, 96%); color: hsl(210, 100%, 45%); border: 1px solid hsl(210, 100%, 85%);">
+                <i class="fa-solid fa-chart-column"></i>
+                <span>Toggle Chart</span>
+            </button>
+        </section>
+
+        <!-- Formula Bar -->
+        <section class="formula-bar">
+            <div class="cell-address-box" id="cell-address-box">A1</div>
+            <div class="formula-fx-label">fx</div>
+            <input type="text" class="formula-input" id="formula-input" placeholder="Enter value or formula (e.g. =SUM(A1:A5))" spellcheck="false">
+        </section>
+
+        <!-- Portfolio Legend Bar -->
+        <div class="legend-bar">
+            <span class="legend-label"><i class="fa-solid fa-tags"></i> Portfolio Categories:</span>
+            <span class="legend-tag tag-martian">Apple Silicon</span>
+            <span class="legend-tag tag-hail-mary">Nvidia</span>
+            <span class="legend-tag tag-artemis">Radeon</span>
+        </div>
+
+        <!-- Main Workspace Area -->
+        <main class="workspace">
+            <div class="sheet-scroller" id="sheet-scroller">
+                <div class="spreadsheet-grid" id="spreadsheet-grid">
+                    <!-- Column headers and rows will be dynamically populated by JS -->
+                </div>
+            </div>
+
+            <!-- Floating Chart Overlay -->
+            <div class="floating-chart" id="floating-chart-card">
+                <div class="chart-header">
+                    <span class="chart-title"><i class="fa-solid fa-chart-column"></i> Character Efficiency (%)</span>
+                    <button class="chart-close-btn" id="btn-close-chart" title="Hide Chart"><i class="fa-solid fa-eye-slash"></i></button>
+                </div>
+                <div class="chart-body">
+                    <canvas id="efficiency-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Right Sidebar for Conditional Formatting -->
+            <aside class="sidebar" id="formatting-sidebar">
+                <div class="sidebar-header">
+                    <h3>Conditional format rules</h3>
+                    <button class="sidebar-close-btn" id="sidebar-close"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                
+                <div class="sidebar-content">
+                    <!-- Rules List View -->
+                    <div id="rules-list-view" class="rules-view active">
+                        <div class="rules-list" id="rules-list">
+                            <!-- Rule list items will be injected here -->
+                        </div>
+                        <button class="btn-add-rule" id="btn-add-rule-trigger">
+                            <i class="fa-solid fa-plus"></i> Add another rule
+                        </button>
+                    </div>
+
+                    <!-- Rule Editor View -->
+                    <div id="rule-editor-view" class="rules-view">
+                        <form id="rule-editor-form" onsubmit="event.preventDefault();">
+                            <div class="form-group">
+                                <label for="rule-range">Apply to range</label>
+                                <input type="text" id="rule-range" placeholder="e.g. C2:C10" required spellcheck="false">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="rule-type">Format cells if...</label>
+                                <select id="rule-type">
+                                    <optgroup label="Empty / Not Empty">
+                                        <option value="IS_EMPTY">Cell is empty</option>
+                                        <option value="IS_NOT_EMPTY">Cell is not empty</option>
+                                    </optgroup>
+                                    <optgroup label="Text matches">
+                                        <option value="TEXT_CONTAINS">Text contains</option>
+                                        <option value="TEXT_NOT_CONTAINS">Text does not contain</option>
+                                        <option value="TEXT_STARTS">Text starts with</option>
+                                        <option value="TEXT_ENDS">Text ends with</option>
+                                        <option value="TEXT_EQUAL">Text is exactly</option>
+                                    </optgroup>
+                                    <optgroup label="Numerical comparisons">
+                                        <option value="NUMBER_GREATER">Greater than</option>
+                                        <option value="NUMBER_GREATER_EQUAL">Greater than or equal to</option>
+                                        <option value="NUMBER_LESS">Less than</option>
+                                        <option value="NUMBER_LESS_EQUAL">Less than or equal to</option>
+                                        <option value="NUMBER_EQUAL">Equal to</option>
+                                        <option value="NUMBER_NOT_EQUAL">Not equal to</option>
+                                        <option value="NUMBER_BETWEEN">Is between</option>
+                                        <option value="NUMBER_NOT_BETWEEN">Is not between</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+
+                            <!-- Single/Double value inputs dynamically shown -->
+                            <div class="form-group" id="rule-val-1-group">
+                                <label for="rule-val-1" id="rule-val-1-label">Value or formula</label>
+                                <input type="text" id="rule-val-1" required spellcheck="false">
+                            </div>
+                            <div class="form-group hidden" id="rule-val-2-group">
+                                <label for="rule-val-2">And</label>
+                                <input type="text" id="rule-val-2" spellcheck="false">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Formatting style</label>
+                                <div class="formatting-style-picker">
+                                    <!-- Bold, Italic, Underline, Strike Buttons -->
+                                    <div class="style-toggle-buttons">
+                                        <button type="button" class="style-toggle-btn" id="style-bold" title="Bold"><i class="fa-solid fa-bold"></i></button>
+                                        <button type="button" class="style-toggle-btn" id="style-italic" title="Italic"><i class="fa-solid fa-italic"></i></button>
+                                        <button type="button" class="style-toggle-btn" id="style-underline" title="Underline"><i class="fa-solid fa-underline"></i></button>
+                                        <button type="button" class="style-toggle-btn" id="style-strikethrough" title="Strikethrough"><i class="fa-solid fa-strikethrough"></i></button>
+                                    </div>
+                                    <!-- Text and Fill Color Pickers -->
+                                    <div class="style-color-pickers">
+                                        <div class="style-color-wrapper" title="Text Color">
+                                            <label for="style-text-color"><i class="fa-solid fa-font"></i></label>
+                                            <input type="color" id="style-text-color" value="#0b8043">
+                                        </div>
+                                        <div class="style-color-wrapper" title="Fill Color">
+                                            <label for="style-fill-color"><i class="fa-solid fa-fill-drip"></i></label>
+                                            <input type="color" id="style-fill-color" value="#e6f4ea">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="preview-box-container">
+                                    <span>Preview:</span>
+                                    <div id="rule-preview-box">AaBbCc123</div>
+                                </div>
+                            </div>
+
+                            <div class="editor-actions">
+                                <button type="button" class="btn-secondary" id="btn-cancel-rule">Cancel</button>
+                                <button type="submit" class="btn-primary" id="btn-save-rule">Done</button>
+                            </div>
+
+                            <div class="editor-delete-section" id="editor-delete-section">
+                                <button type="button" class="btn-delete" id="btn-delete-rule">
+                                    <i class="fa-solid fa-trash-can"></i> Remove rule
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Bottom Status Bar -->
+        <footer class="app-footer">
+            <div class="sheets-tabs">
+                <div class="tab active">
+                    <span>Performance Sheet</span>
+                </div>
+                <div class="tab-add" title="Add sheet (Visual representation)">
+                    <i class="fa-solid fa-plus"></i>
+                </div>
+            </div>
+            
+            <!-- Statistical Summary for Selection -->
+            <div class="selection-summary" id="selection-summary">
+                <span class="summary-metric" id="metric-sum">SUM: 0</span>
+                <span class="summary-metric" id="metric-avg">AVERAGE: 0</span>
+                <span class="summary-metric" id="metric-min">MIN: 0</span>
+                <span class="summary-metric" id="metric-max">MAX: 0</span>
+                <span class="summary-metric" id="metric-count">COUNT: 0</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Metadata JSON Tooltip -->
+    <div id="cell-tooltip" class="cell-tooltip" style="display: none;"></div>
+
+    <!-- Scripts -->
+    <script src="sheetEngine.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
